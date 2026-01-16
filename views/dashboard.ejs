@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/dashboard.css">
+<title>Admin Dashboard</title>
+
+</head>
+<body>
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+  </div>
+  <div id="toastContainer"></div>
+  
+  <div class="dashboard-container">
+    
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="brandname">
+        <div class="logo">
+          <img src="/logo.png" alt="Logo" class="logo-img">
+        </div>
+        <h2>Gray Countryside Cafe</h2>
+      </div>
+      <div class="logout-container">
+        <button onclick="handleLogout()">Logout</button>
+      </div>
+    </nav>
+
+    <!-- Left Column: Dashboard Sidebar -->
+    <div class="sidebar">
+      <div class="search-section">
+        <input type="text" class="search" placeholder="Search" onkeyup="debounceSearch(this.value)">
+      </div>
+      
+      <h2>Dashboard</h2>
+      <ul class="dashboard-menu">
+        <li><a href="#" onclick="event.preventDefault(); showSection('dashboard')" class="active">Dashboard</a></li>
+        <li><a href="/admindashboard/Inventory">Inventory</a></li>
+        <li><a href="/admindashboard/salesandreports">Sales Reports</a></li>
+        <li><a href="/admindashboard/orderhistory">Order History</a></li>
+        <li><a href="/admindashboard/addstaff">Add Staff</a></li>
+        <li><a href="/admindashboard/menumanagement">Menu Management</a></li>
+        <li><a href="/admindashboard/infosettings">Settings</a></li>
+      </ul>
+      <footer class="sidebar-footer">
+        &copy; 2026 For School Purposes Only. All rights reserved.
+      </footer>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+      <!-- DASHBOARD SECTION (Default View) -->
+      <div id="dashboardSection" class="section-content active-section">
+        <!-- STATS SECTION -->
+        <section class="stats-container">
+          <div class="stat-card" id="totalOrdersCard" onclick="showSection('history')">
+            <h3>Total Orders</h3>
+            <p id="totalOrders">52</p>
+            <div class="revenue-change">
+              <i class="fas fa-arrow-up"></i>
+              <span>+15 Since Yesterday</span>
+            </div>
+          </div>
+
+          <div class="stat-card revenue-card" id="revenueCard" onclick="showSection('sales')">
+            <div class="stat-info">
+              <h3>Total Revenue</h3>
+              <p class="revenue-amount">
+                ₱<span id="totalRevenue" class="revenue-value">3,686.80</span>
+              </p>
+              <div class="revenue-change">
+                <i class="fas fa-arrow-up"></i>
+                <span>+₱1,056.00 Since Yesterday</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-card" id="customersCard" onclick="alert('Customer Analytics - Coming Soon!')">
+            <h3>Customers</h3>
+            <p id="totalCustomers">47</p>
+            <div class="revenue-change">
+              <i class="fas fa-arrow-up"></i>
+              <span>+16 Since Yesterday</span>
+            </div>
+          </div>
+
+          <div class="stat-card" id="productsCard">
+            <h3>Total Menu Items</h3>
+            <p id="totalProducts">38</p>
+        </section>
+
+        <!-- SALES OVERVIEW -->
+        <div class="charts-container">
+          <div class="chart-card" id="salesChart">
+            <div class="chart-header">
+              <h2>SALES OVERVIEW</h2>
+              <div class="chart-info-right">
+                <p class="total-revenue"><strong>Total Revenue:</strong> ₱3,686.80</p>
+                <p class="revenue-change-small">+₱1,056.00 Since Yesterday</p>
+              </div>
+            </div>
+            
+            <div class="chart-placeholder">
+              <div class="mock-chart">
+                <div class="chart-bars">
+                  <div class="bar" style="height: 25%;" data-day="tue" data-amount="1000" onclick="showDaySales('tuesday')"></div>
+                  <div class="bar" style="height: 12%;" data-day="wed" data-amount="500" onclick="showDaySales('wednesday')"></div>
+                  <div class="bar" style="height: 22%;" data-day="thu" data-amount="900" onclick="showDaySales('thursday')"></div>
+                  <div class="bar" style="height: 35%;" data-day="fri" data-amount="1500" onclick="showDaySales('friday')"></div>
+                  <div class="bar" style="height: 45%;" data-day="sat" data-amount="2000" onclick="showDaySales('saturday')"></div>
+                  <div class="bar" style="height: 20%;" data-day="sun" data-amount="800" onclick="showDaySales('sunday')"></div>
+                  <div class="bar" style="height: 18%;" data-day="mon" data-amount="700" onclick="showDaySales('monday')"></div>
+                </div>
+                <div class="chart-labels">
+                  <span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span><span>Mon</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="chart-footer">
+              <p><strong>Total Sales This Week:</strong> ₱18,460.30</p>
+              <p class="updated-time">Updated: 3:00 PM</p>
+            </div>
+          </div>
+          
+          <!-- Top Selling Items -->
+          <div class="chart-card">
+            <div class="table-header">
+              <h3>Top Selling Items</h3>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Crispy Pork Binagoongan</td>
+                  <td>23</td>
+                  <td><span class="status status-sufficient">Sufficient</span></td>
+                </tr>
+                <tr>
+                  <td>San Mig Light</td>
+                  <td>20</td>
+                  <td><span class="status status-low">Low Stock</span></td>
+                </tr>
+                <tr>
+                  <td>Crispy Bagnet</td>
+                  <td>17</td>
+                  <td><span class="status status-low">Low Stock</span></td>
+                </tr>
+                <tr>
+                  <td>Frappe Mocha</td>
+                  <td>15</td>
+                  <td><span class="status status-restock">Need Stock</span></td>
+                </tr>
+                <tr>
+                  <td>Laing</td>
+                  <td>14</td>
+                  <td><span class="status status-out">Out of Stock</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- LOWER DASHBOARD SECTION -->
+        <div class="dashboard-lower">
+          <!-- Inventory Status -->
+          <div class="table-container">
+            <div class="table-header">
+              <h3>Inventory Status</h3>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Stock</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Crispy Bagnet</td>
+                  <td>5 pcs</td>
+                  <td><span class="status status-sufficient">Sufficient</span></td>
+                </tr>
+                <tr>
+                  <td>Chicken Wings</td>
+                  <td>2 pcs</td>
+                  <td><span class="status status-low">Low Stock</span></td>
+                </tr>
+                <tr>
+                  <td>Milk</td>
+                  <td>1 L</td>
+                  <td><span class="status status-restock">Need to Restock</span></td>
+                </tr>
+                <tr>
+                  <td>Eggs</td>
+                  <td>0 pcs</td>
+                  <td><span class="status status-out">Out of Stock</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Today's Orders -->
+          <div class="table-container">
+            <div class="table-header">
+              <h3>Today's Orders</h3>
+              <a href="#" style="text-decoration: none; color: #007bff; font-size: 14px;">View All Orders</a>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Time</th>
+                  <th>Customer</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>000052</td>
+                  <td>11:20 AM</td>
+                  <td>Mark V.</td>
+                </tr>
+                <tr>
+                  <td>000051</td>
+                  <td>11:10 AM</td>
+                  <td>Anna S.</td>
+                </tr>
+                <tr>
+                  <td>000048</td>
+                  <td>07:52 AM</td>
+                  <td>Ellen G.</td>
+                </tr>
+                <tr>
+                  <td>000054</td>
+                  <td>09:03 AM</td>
+                  <td>Ellen G.</td>
+                </tr>
+                <tr>
+                  <td>000048</td>
+                  <td>03:55 AM</td>
+                  <td>Ellen G.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="/script/admin.js"></script>
+</body>
+</html>

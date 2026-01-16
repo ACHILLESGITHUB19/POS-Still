@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="/historyorder.css">
+<title>Admin Dashboard</title>
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="brandname">
+        <div class="logo">
+          <img src="/logo.png" alt="Logo" class="logo-img">
+        </div>
+        <h2>Gray Countryside Cafe</h2>
+      </div>
+      <div class="logout-container">
+        <button onclick="handleLogout()">Logout</button>
+      </div>
+    </nav>
+
+    <!-- Left Column: Dashboard Sidebar -->
+    <div class="sidebar">
+      <div class="search-section">
+        <input type="text" class="search" id="menuSearch" placeholder="Search menu items..." onkeyup="debounceSearch(this.value)">
+      </div>
+      
+      <h2>Dashboard</h2>
+      <ul class="dashboard-menu">
+        <li><a href="/admindashboard/dashboard" onclick="showSection('dashboard')" class="active"></i> Dashboard</a></li>
+        <li><a href="/admindashboard/Inventory">Inventory</a></li>
+        <li><a href="/admindashboard/salesandreports">Sales Reports</a></li>
+        <li><a href="/admindashboard/orderhistory">Order History</a></li>
+        <li><a href="/admindashboard/addstaff">Add Staff</a></li>
+        <li><a href="/admindashboard/menumanagement">Menu Management</a></li>
+        <li><a href="/admindashboard/infosettings">Settings</a></li>
+      </ul>
+      <footer class="sidebar-footer">
+        &copy; 2026 For School Purposes Only. All rights reserved.
+      </footer>
+    </div>
+
+   <!-- Main Content Area -->
+<div class="main-content">
+  <!-- DASHBOARD SECTION (Default View) -->
+  <div id="dashboardSection" class="section-content active-section">
+    <!-- SALES OVERVIEW -->
+    <div class="charts-container">
+      <div class="chart-card" id="salesChart">
+        <div class="chart-header">
+          <h2>SALES OVERVIEW</h2>
+          <div class="chart-info-right">
+            <p class="total-revenue"><strong>Total Revenue:</strong> ₱3,686.80</p>
+            <p class="revenue-change-small">+₱1,056.00 Since Yesterday</p>
+          </div>
+        </div>
+        
+        <div class="chart-placeholder">
+          <div class="mock-chart">
+            <div class="chart-bars">
+              <div class="bar" style="height: 60%;" data-day="tue" data-amount="2000" onclick="showDaySales('tuesday')"></div>
+              <div class="bar" style="height: 30%;" data-day="wed" data-amount="1000" onclick="showDaySales('wednesday')"></div>
+              <div class="bar" style="height: 45%;" data-day="thu" data-amount="1500" onclick="showDaySales('thursday')"></div>
+              <div class="bar" style="height: 75%;" data-day="fri" data-amount="2500" onclick="showDaySales('friday')"></div>
+              <div class="bar" style="height: 90%;" data-day="sat" data-amount="3000" onclick="showDaySales('saturday')"></div>
+              <div class="bar" style="height: 50%;" data-day="sun" data-amount="1700" onclick="showDaySales('sunday')"></div>
+              <div class="bar" style="height: 40%;" data-day="mon" data-amount="1300" onclick="showDaySales('monday')"></div>
+            </div>
+            <div class="chart-labels">
+              <span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span><span>Mon</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="chart-footer">
+          <p><strong>Total Sales This Week:</strong> ₱18,460.30</p>
+          <p class="updated-time">Updated: 3:00 PM</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER HISTORY SECTION -->
+  <div id="historySection" class="section-content">
+    <div class="section-header">
+      <h1><i class="fas fa-history"></i> Order History</h1>
+      <div class="section-actions">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="orderSearch" placeholder="Search orders..." onkeyup="searchOrders(this.value)">
+        </div>
+        <div class="filter-dropdown">
+          <select id="statusFilter" onchange="filterOrders()">
+            <option value="">All Status</option>
+            <option value="completed">Completed</option>
+            <option value="pending">Pending</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="preparing">Preparing</option>
+            <option value="served">Served</option>
+          </select>
+        </div>
+        <div class="date-filter">
+          <input type="date" id="dateFilter" onchange="filterByDate()">
+        </div>
+        <button class="btn-refresh" onclick="refreshOrders()">
+          <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+      </div>
+    </div>
+
+    <div class="orders-container">
+      <!-- Orders will be displayed here -->
+      <div class="no-orders" id="noOrdersMessage">
+        <i class="fas fa-clipboard-list fa-3x"></i>
+        <h3>No Orders Found</h3>
+        <p>Order history will appear here once orders are placed.</p>
+      </div>
+
+      <table class="orders-table" id="ordersTable" style="display: none;">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Items</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+            <th>Date & Time</th>
+            <th>Payment Method</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="ordersTableBody">
+          <!-- Orders will be dynamically inserted here -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" id="pagination" style="display: none;">
+      <button class="pagination-btn" onclick="changePage(-1)">
+        <i class="fas fa-chevron-left"></i> Previous
+      </button>
+      <span class="page-info">Page <span id="currentPage">1</span> of <span id="totalPages">1</span></span>
+      <button class="pagination-btn" onclick="changePage(1)">
+        Next <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+
+
+          <!-- Top Selling Items -->
+          <div class="chart-card">
+            <div class="table-header">
+              <h3>Top Selling Items</h3>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Crispy Pork Binagoongan</td>
+                  <td>23</td>
+                  <td><span class="status status-sufficient">Sufficient</span></td>
+                </tr>
+                <tr>
+                  <td>San Mig Light</td>
+                  <td>20</td>
+                  <td><span class="status status-low">Low Stock</span></td>
+                </tr>
+                <tr>
+                  <td>Crispy Bagnet</td>
+                  <td>17</td>
+                  <td><span class="status status-low">Low Stock</span></td>
+                </tr>
+                <tr>
+                  <td>Frappe Mocha</td>
+                  <td>15</td>
+                  <td><span class="status status-restock">Need Stock</span></td>
+                </tr>
+                <tr>
+                  <td>Laing</td>
+                  <td>14</td>
+                  <td><span class="status status-out">Out of Stock</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- LOWER DASHBOARD SECTION -->
+        <div class="dashboard-lower">
+          <!-- Inventory Status -->
+          <div class="table-container">
+            <div class="table-header">
+              <h3>Inventory Status</h3>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Stock</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Crispy Bagnet</td>
+                  <td>5 pcs</td>
+                  <td><span class="status status-sufficient">Sufficient</span></td>
+                </tr>
+                <tr>
+                  <td>Chicken Wings</td>
+                  <td>2 pcs</td>
+                  <td><span class="status status-low">Low Stock</span></td>
+                </tr>
+                <tr>
+                  <td>Milk</td>
+                  <td>1 L</td>
+                  <td><span class="status status-restock">Need to Restock</span></td>
+                </tr>
+                <tr>
+                  <td>Eggs</td>
+                  <td>0 pcs</td>
+                  <td><span class="status status-out">Out of Stock</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Today's Orders -->
+          <div class="table-container">
+            <div class="table-header">
+              <h3>Today's Orders</h3>
+              <a href="#" style="text-decoration: none; color: #007bff; font-size: 14px;">View All Orders</a>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Time</th>
+                  <th>Customer</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>000052</td>
+                  <td>11:20 AM</td>
+                  <td>Mark V.</td>
+                </tr>
+                <tr>
+                  <td>000051</td>
+                  <td>11:10 AM</td>
+                  <td>Anna S.</td>
+                </tr>
+                <tr>
+                  <td>000048</td>
+                  <td>07:52 AM</td>
+                  <td>Ellen G.</td>
+                </tr>
+                <tr>
+                  <td>000054</td>
+                  <td>09:03 AM</td>
+                  <td>Ellen G.</td>
+                </tr>
+                <tr>
+                  <td>000048</td>
+                  <td>03:55 AM</td>
+                  <td>Ellen G.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
+<script src="/script/admin.js"></script>
+  
